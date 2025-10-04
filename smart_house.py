@@ -1,12 +1,33 @@
 import pprint
 
 def device_new(*args, **kwargs):
-    name = kwargs.pop("name", args[0] if args else "unnamed")
-    return {"name": name}
+    name, location, base_power, status, brightness = (list(args) + [None]*5)[:5]
+    return {
+        "name": name or "unnamed",
+        "location": location or "unknown",
+        "base_power": base_power or 0,
+        "status": status or "off",
+    }
 
 def light_new(*args, **kwargs):
-    name = kwargs.pop("name", args[0] if args else "unnamed")
-    return {"name": name}
+    name, location, base_power, status, brightness = (list(args) + [None]*5)[:5]
+    return {
+        "name": name or "unnamed",
+        "location": location or "unknown",
+        "base_power": base_power or 0,
+        "status": status or "off",
+    }
+
+def thermostat_new(*args, **kwargs):
+    name, location, base_power, status, target_temperature, room_temperature = (list(args) + [None]*6)[:6]
+    return {
+        "name": name or "unnamed",
+        "location": location or "unknown",
+        "base_power": base_power or 0,
+        "status": status or "off",
+        "target_temperature": target_temperature or 0,
+        "room_temperature": room_temperature or 0,
+    }
 
 def merge_parents(cls):
     obj = {}
@@ -92,6 +113,7 @@ Thermostat = {
     "parent":["Device","Connectable"],
     "target_temperature":0,
     "room_temperature":0,
+    "_new": thermostat_new,
 }
 def get_power_consumption(obj):
     if "brightness" in obj:
@@ -109,9 +131,6 @@ def get_target_temperature(obj):
 
 
 
-vibrator = make(Device, name="Vibrator")
-my_light = make(Light, name="Desk Lamp", brightness=80)
+bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 18, 24, 123231)
 
-
-print(describe_device(vibrator))
-print(describe_device(my_light))
+print(describe_device(bathroom_thermostat))
