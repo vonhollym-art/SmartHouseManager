@@ -1,4 +1,4 @@
 
 Device = {
-    "name":names,
+    "name":name,
 }
