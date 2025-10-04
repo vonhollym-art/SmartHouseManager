@@ -1,13 +1,27 @@
+import pprint
+
 def device_new(*args, **kwargs):
-    # Extract name if provided
     name = kwargs.pop("name", args[0] if args else "unnamed")
-    return {
-        "name": name,
-        "_class": Device,
-    }
+    return {"name": name}
+
+def light_new(*args, **kwargs):
+    name = kwargs.pop("name", args[0] if args else "unnamed")
+    return {"name": name}
+
+def merge_parents(cls):
+    obj = {}
+    for parent in cls.get("parent", []):
+        obj.update(merge_parents(parent))
+        for k, v in parent.items():
+            if not k.startswith("_") and k not in obj:
+                obj[k] = v
+    return obj
 
 def make(cls, *args, **kwargs):
-    return cls["_new"](*args, **kwargs) | {"_class": cls}
+    obj = {k: v for k, v in cls.items() if not k.startswith("_")}
+    obj.update(cls["_new"](*args, **kwargs))
+    obj["_class"] = cls
+    return obj
 
 def call(obj,  method_name, *args):
     method = find(obj["_class"], method_name)
@@ -25,6 +39,7 @@ Device = {
     "location": "location",
     "base_power": 0.0,
     "status": "on",
+    "_new": device_new,
 }
 
 
@@ -50,15 +65,28 @@ def is_connected(obj):
 
 Light = {
     "parent":["Device"],
-    "brightness":0
+    "brightness":0,
+    "_new": light_new,
 }
 
+
 def describe_device(obj):
+    name = obj.get("name", "unnamed")
+    status = obj.get("status", "unknown")
+    location = obj.get("location", "unknown")
+    base_power = obj.get("base_power", 0)
+
     if "brightness" in obj:
-        return f'The device {obj["name"]} is {obj["status"]}, located at {obj["location"]} and has a base power of {obj["base_power"]}'
+        brightness = obj.get("brightness", 0)
+        return f'The device {name} is {status}, located at {location} and has a base power of {base_power} with brightness {brightness}%'
     elif "target_temperature" in obj:
-        return f'The {obj["name"]} is located in the {obj["location"]}, is currently {obj["status"]}, and is currently set to {obj["target_temperature"]} in an {obj["room_temperature"]} degree room. It is currently connected to server {obj["ip"]}'
-    return f'The {obj["name"]} is located in the {obj["location"]}, is currently {obj["status"]}, and is currently set to {obj["brightness"]}% brightness.'
+        target_temp = obj.get("target_temperature", 0)
+        room_temp = obj.get("room_temperature", 0)
+        ip = obj.get("ip", "0")
+        return f'The {name} is located in {location}, is currently {status}, set to {target_temp}°C in a {room_temp}°C room. Connected to server {ip}'
+
+    return f'The {name} is located in {location}, status {status}, base power {base_power}'
+
 
 Thermostat = {
     "parent":["Device","Connectable"],
@@ -79,3 +107,11 @@ def get_target_temperature(obj):
     if "target_temperature" in obj:
         return obj["target_temperature"]
 
+
+
+vibrator = make(Device, name="Vibrator")
+my_light = make(Light, name="Desk Lamp", brightness=80)
+
+
+print(describe_device(vibrator))
+print(describe_device(my_light))
