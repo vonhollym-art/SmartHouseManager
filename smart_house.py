@@ -1,3 +1,4 @@
+import pprint
 def device_new(name = "unnamed", location = "unknown", base_power = 0, status = "off"):
     return {
         "name": name,
@@ -151,7 +152,7 @@ bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Bathroom", 1200, "on
 living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
 kitchen_light = make(Light, "Stove LED", "Kitchen", 400, "on", 60)
 
-print(describe_device(bathroom_thermostat))
+"""print(describe_device(bathroom_thermostat))
 print(describe_device(living_room_camera))
 print(describe_device(kitchen_light))
 
@@ -163,4 +164,12 @@ print(get_power_consumption(living_room_camera))
 print(get_power_consumption(bathroom_thermostat))
 
 set_target_temperature(bathroom_thermostat, 19)
-print(get_target_temperature(bathroom_thermostat))
+print(get_target_temperature(bathroom_thermostat))"""
+"""
+SmartHouseManagement = {
+  
+}"""
+
+"""def search_type(device_subclass):
+    for"""
+pprint.pprint(globals())
