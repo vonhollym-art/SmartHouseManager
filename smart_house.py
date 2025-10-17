@@ -180,21 +180,6 @@ def search_type(device_subclass):
         raise NameError(f"{device_subclass} is not a class")
     total_power_consumption = 0
     for k,v in globals().items(): 
-        if isinstance(v, dict):
-            if v.get("_classname") == device_subclass:
-                pprint.pprint(v)
-                if k[0].isupper() == False:
-                    pprint.pprint(v)
-        if isinstance(v, dict) and v.get("_classname") == device_subclass and k[0].isupper() == False: 
-            total_power_consumption += get_power_consumption(v)
-            print(describe_device(v))
-    return f"The Total power consumption of all Devices of class {device_subclass} is {total_power_consumption}."
-
-def search_type(device_subclass):
-    if device_subclass not in globals():
-        raise NameError(f"{device_subclass} is not a class")
-    total_power_consumption = 0
-    for k,v in globals().items(): 
         if isinstance(v, dict) and k[0].isupper() == False and "_class" in v:
             if v["_class"].get("_classname") == device_subclass: #still need to add case if parents == device_type
                 total_power_consumption += get_power_consumption(v)
