@@ -54,12 +54,14 @@ Device = {
     "location": "unknown",
     "base_power": 0.0,
     "status": "off",
+    "_classname": "Device",
     "_new": device_new,
     "parent": []
 }
 
 Connectable = {
-    "connected":False,
+    "_classname": "Connectable",
+    "connected": False,
     "ip":"0",
     "parent": []
 }
@@ -67,12 +69,14 @@ Connectable = {
 Camera = {
     "parent": [Device, Connectable],
     "resolution_factor": 0,
+    "_classname": "Camera",
     "_new": camera_new,
 }
 
 Light = {
     "parent":[Device],
     "brightness": 0,
+    "_classname": "Light",
     "_new": light_new,
 }
 
@@ -80,6 +84,7 @@ Thermostat = {
     "parent":[Device,  Connectable],
     "target_temperature": 0,
     "room_temperature": 0,
+    "_classname": "Thermostat",
     "_new": thermostat_new,
 }
 
@@ -151,7 +156,7 @@ def get_target_temperature(obj):
 bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 18, 24, 123231)
 living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
 kitchen_light = make(Light, "Stove LED", "Kitchen", 400, "on", 60)
-
+bedroom_light = make(Light, "Nightstandlamp", "Bedroom", 200, "on", 40)
 """print(describe_device(bathroom_thermostat))
 print(describe_device(living_room_camera))
 print(describe_device(kitchen_light))
@@ -160,16 +165,40 @@ toggle_status(kitchen_light)
 print(describe_device(kitchen_light))
 
 print(get_power_consumption(kitchen_light))
+toggle_status(kitchen_light)
+print(get_power_consumption(kitchen_light))
 print(get_power_consumption(living_room_camera))
 print(get_power_consumption(bathroom_thermostat))
 
 set_target_temperature(bathroom_thermostat, 19)
 print(get_target_temperature(bathroom_thermostat))"""
-"""
-SmartHouseManagement = {
-  
-}"""
 
-"""def search_type(device_subclass):
-    for"""
-pprint.pprint(globals())
+SmartHouseManagement = {}
+
+def search_type(device_subclass):
+    if device_subclass not in globals():
+        raise NameError(f"{device_subclass} is not a class")
+    total_power_consumption = 0
+    for k,v in globals().items(): 
+        if isinstance(v, dict):
+            if v.get("_classname") == device_subclass:
+                pprint.pprint(v)
+                if k[0].isupper() == False:
+                    pprint.pprint(v)
+        if isinstance(v, dict) and v.get("_classname") == device_subclass and k[0].isupper() == False: 
+            total_power_consumption += get_power_consumption(v)
+            print(describe_device(v))
+    return f"The Total power consumption of all Devices of class {device_subclass} is {total_power_consumption}."
+
+def search_type(device_subclass):
+    if device_subclass not in globals():
+        raise NameError(f"{device_subclass} is not a class")
+    total_power_consumption = 0
+    for k,v in globals().items(): 
+        if isinstance(v, dict) and k[0].isupper() == False and "_class" in v:
+            if v["_class"].get("_classname") == device_subclass: #still need to add case if parents == device_type
+                total_power_consumption += get_power_consumption(v)
+                print(describe_device(v))
+    return f"The Total power consumption of all Devices of class {device_subclass} is {total_power_consumption}."
+
+print(search_type("Light"))
