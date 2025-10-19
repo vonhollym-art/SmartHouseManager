@@ -2,13 +2,14 @@ import smart_house as m
 import time
 import sys
 
-test_variables = "hans"
+test_var1 = "hans"
+test_var2 = "peter"
 
 def setUp():
     ctx = {}
     ctx["light"] = m.make(m.Light, "Ceiling Light", "Kitchen", 100, "on", 75)
-    ctx["thermostat"] = m.make(m.Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 24, 20, "10.0.0.5", True)
-    ctx["camera"] = m.make(m.Camera, "RGB Cam", "Living Room", 500, "on", None, 8, "10.0.0.8", True)
+    ctx["thermostat"] = m.make(m.Thermostat, "Bathroom Thermostat", "Bathroom", 1200, "on", 24, 20, "10.0.0.5", True)
+    ctx["camera"] = m.make(m.Camera, "RGB Cam", "Living Room", 500, "on", 8, "10.0.0.8", True)
     # register so search_type/search_room can find them
     m.light = ctx["light"]
     m.thermostat = ctx["thermostat"]
@@ -23,11 +24,127 @@ def tearDown(ctx):
     m.thermostat = {}
     m.camera = {}
 
-
-def test_toggle_status_light(ctx):
+# --- light ---
+def test_light_toggle_status(ctx):
     dev = ctx["light"]
+
+    dev["status"] = "on"
+    m.toggle_status(dev)
+    assert dev["status"] == "off"
+
+    dev["status"] = "off"
     m.toggle_status(dev)
     assert dev["status"] == "on"
+
+
+def test_light_name(ctx):
+    dev = ctx["light"]
+    assert dev["name"] == "Ceiling Light"
+    
+
+def test_light_location(ctx):
+    dev = ctx["light"]
+    assert dev["location"] == "Kitchen"
+
+def test_light_description(ctx):
+    dev = ctx["light"]
+    desc = m.describe_device(dev)
+    assert "Ceiling Light" in desc
+
+def test_light_base_power(ctx):
+    dev = ctx["light"]
+    assert dev["base_power"] == 100
+
+def test_light_brightness(ctx):
+    dev = ctx["light"]
+    assert dev["brightness"] == 75
+
+
+# --- thermostat ---
+def test_thermostat_toggle_status(ctx):
+    dev = ctx["thermostat"]
+
+    dev["status"] = "on"
+    m.toggle_status(dev)
+    assert dev["status"] == "off"
+
+    dev["status"] = "off"
+    m.toggle_status(dev)
+    assert dev["status"] == "on"
+
+
+def test_thermostat_name(ctx):
+    dev = ctx["thermostat"]
+    assert dev["name"] == "Bathroom Thermostat"
+    
+
+def test_thermostat_location(ctx):
+    dev = ctx["thermostat"]
+    assert dev["location"] == "Bathroom"
+
+def test_thermostat_description(ctx):
+    dev = ctx["thermostat"]
+    desc = m.describe_device(dev)
+    assert "Bathroom Thermostat" in desc
+
+def test_thermostat_base_power(ctx):
+    dev = ctx["thermostat"]
+    assert dev["base_power"] == 1200
+
+def test_thermostat_target_temperature(ctx):
+    dev = ctx["thermostat"]
+    assert dev["target_temperature"] == 24
+
+def test_thermostat_room_temperature(ctx):
+    dev = ctx["thermostat"]
+    assert dev["room_temperature"] == 20
+
+def test_thermostat_ip(ctx):
+    dev = ctx["thermostat"]
+    assert dev["ip"] == "10.0.0.5"
+
+def test_thermostat_ip(ctx):
+    dev = ctx["thermostat"]
+    assert dev["connected"]
+
+# --- camera ---
+def test_camera_toggle_status(ctx):
+    dev = ctx["camera"]
+
+    dev["status"] = "on"
+    m.toggle_status(dev)
+    assert dev["status"] == "off"
+
+    dev["status"] = "off"
+    m.toggle_status(dev)
+    assert dev["status"] == "on"
+
+
+def test_camera_name(ctx):
+    dev = ctx["camera"]
+    assert dev["name"] == "RGB Cam"
+    
+
+def test_camera_location(ctx):
+    dev = ctx["camera"]
+    assert dev["location"] == "Living Room"
+
+def test_camera_description(ctx):
+    dev = ctx["camera"]
+    desc = m.describe_device(dev)
+    assert "RGB Cam" in desc
+
+def test_camera_base_power(ctx):
+    dev = ctx["camera"]
+    assert dev["base_power"] == 500
+
+def test_camera_resolution_factor(ctx):
+    dev = ctx["camera"]
+    assert dev["resolution_factor"] == 8
+
+
+
+
 
 def test_connected(ctx):
     dev = ctx["thermostat"]
