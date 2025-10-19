@@ -1,0 +1,104 @@
+import smart_house as m
+import time
+import sys
+
+test_variables = "hans"
+
+def setUp():
+    ctx = {}
+    ctx["light"] = m.make(m.Light, "Ceiling Light", "Kitchen", 100, "on", 75)
+    ctx["thermostat"] = m.make(m.Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 24, 20, "10.0.0.5", True)
+    ctx["camera"] = m.make(m.Camera, "RGB Cam", "Living Room", 500, "on", None, 8, "10.0.0.8", True)
+    # register so search_type/search_room can find them
+    m.light = ctx["light"]
+    m.thermostat = ctx["thermostat"]
+    m.camera = ctx["camera"]
+    return ctx
+
+def tearDown(ctx):
+    ctx["light"].clear()
+    ctx["thermostat"].clear()
+    ctx["camera"].clear()
+    m.light = {}
+    m.thermostat = {}
+    m.camera = {}
+
+
+def test_toggle_status_light(ctx):
+    dev = ctx["light"]
+    m.toggle_status(dev)
+    assert dev["status"] == "on"
+
+def test_connected(ctx):
+    dev = ctx["thermostat"]
+    m.disconnect(dev)
+    assert not m.is_connected(dev)
+    m.connect("1.2.3.4", dev)
+    assert m.is_connected(dev)
+
+def test_get_power_consumption(ctx):
+    light = ctx["light"]
+    expected = round(light["base_power"] * (light["brightness"] / 100))
+    assert m.get_power_consumption(light) == expected
+
+def test_get_target_temperature(ctx):
+    th = ctx["thermostat"]
+    m.set_target_temperature(th, 19)
+    assert m.get_target_temperature(th) == 19
+
+
+def run_tests(verbose=False, select=None):
+    results = {"pass": 0, "fail": 0, "error": 0}
+    test_vars = []
+
+    items = sorted(list(globals().items()), key=lambda kv: kv[0])
+
+    for name, obj in items:
+        if not name.startswith("test_"):
+            continue
+
+        if callable(obj):
+            if select and select.lower() not in name.lower():
+                continue
+
+            ctx = setUp()
+            start = time.perf_counter()
+            try:
+                if getattr(obj, "__code__", None) and obj.__code__.co_argcount >= 1:
+                    obj(ctx)
+                else:
+                    obj()
+                results["pass"] += 1
+                print(f"{name} passed")
+            except AssertionError as e:
+                results["fail"] += 1
+                print(f"{name} failed: {e}")
+            except Exception as e:
+                results["error"] += 1
+                print(f"{name} error: {e}")
+            finally:
+                dur = time.perf_counter() - start
+                print(f"Time elapsed: {dur:.6f} seconds\n")
+                tearDown(ctx)
+        else:
+            test_vars.append(name)
+
+    if verbose:
+        print("Variables starting with 'test_' but not functions:", test_vars)
+
+    print(f"pass {results['pass']}")
+    print(f"fail {results['fail']}")
+    print(f"error {results['error']}")
+
+if __name__ == "__main__":
+    verbose = "--verbose" in sys.argv
+
+    select = None
+    if "--select" in sys.argv:
+        i = sys.argv.index("--select")
+        if i + 1 < len(sys.argv):
+            select = sys.argv[i + 1]
+        else:
+            print("Warning: --select given but no pattern provided; ignoring")
+
+    run_tests(verbose=verbose, select=select)
