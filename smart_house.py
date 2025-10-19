@@ -152,16 +152,20 @@ def get_power_consumption(obj):
 
 
 def set_target_temperature(obj, value):
+    #raise error if obj is not thermostat
     obj["target_temperature"] = value
 
 def get_target_temperature(obj):
+    #raise error if obj is not thermostat
     if "target_temperature" in obj:
         return obj["target_temperature"]
 
 
 
 def smart_house_management_new():
-    return {}
+    return {
+        #implementation needed
+    }
 
 def calculate_total_power_consumption(search_type=None, search_room=None):
     if search_type != None and not isinstance(search_type, str):
@@ -202,8 +206,7 @@ def get_all_connected_devices(ip=None):
             if ip == None and is_connected(obj) == True and obj["status"] == "on": 
                 print(describe_device(obj))
                 total_power_consumption += get_power_consumption(obj)
-            else:
-                if obj["ip"] == ip and is_connected(obj) == True and obj["status"] == "on":
+            elif obj["ip"] == ip and is_connected(obj) == True and obj["status"] == "on":
                     print(describe_device(obj))
                     total_power_consumption += get_power_consumption(obj)
     return total_power_consumption
