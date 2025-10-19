@@ -142,10 +142,10 @@ def get_power_consumption(obj):
     if "brightness" in obj:
         return round(obj["base_power"] * (obj["brightness"] / 100))
     elif "target_temperature" in obj:
-        return obj["base_power"]*abs(obj["target_temperature"]-obj["room_temperature"])
-    elif "resolution_factor" in obj:
-        return obj["base_power"]* obj["resolution_factor"]
-    elif "resolution_factor" in obj:
+        return obj["base_power"] * abs(obj["target_temperature"] - obj["room_temperature"])
+    elif "resolution_factor" in obj and "connected" not in obj:
+        return obj["base_power"] * obj["resolution_factor"]
+    elif "resolution_factor" in obj and "connected" in obj:
         if obj["resolution_factor"] < 5:
             resolution_level = "low"
         elif obj["resolution_factor"] >= 10:
@@ -153,12 +153,13 @@ def get_power_consumption(obj):
         else:
             resolution_level = "medium"
 
-        if obj["connected"] == True:
-            connected_status = "connected"
-        else:
-            connected_status = "disconnected"
-        return f'The {obj["name"]} is located in the {obj["location"]}, is currently {obj["status"]}, and is a {resolution_level} resolution sensor. It is currently {connected_status}.'
+        connected_status = "connected" if obj["connected"] else "disconnected"
+        return (
+            f'The {obj["name"]} is located in the {obj["location"]}, is currently {obj["status"]}, '
+            f'and is a {resolution_level} resolution sensor. It is currently {connected_status}.'
+        )
     return obj["base_power"]
+
 
 def set_target_temperature(obj, value):
     obj["target_temperature"] = value
@@ -210,3 +211,11 @@ def search_room(room):
 print(search_type("Light"))
 print(search_room("Kitchen"))
 #pprint.pprint(globals())
+
+bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 18, 24, 123231)
+
+print(describe_device(bathroom_thermostat))
+
+living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
+    
+print(describe_device(living_room_camera))
