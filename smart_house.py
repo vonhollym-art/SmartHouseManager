@@ -61,7 +61,7 @@ Device = {
 Connectable = {
     "_classname": "Connectable",
     "connected": False,
-    "ip": None, #maybe make it NONE and then when a function takes the IP and raise Erro when called -> change too for _new function
+    "ip": None, 
     "parent": []
 }
 
@@ -95,13 +95,19 @@ def toggle_status(device):
         device["status"] = "on"
 
 def connect(ip, obj):
+    if obj["_class"] not in [Camera, Thermostat]:
+        raise ValueError(f"{obj["_class"]} is not connectable")
     obj["ip"] = ip
     obj["connected"] = True
 
 def disconnect(obj):
+    if obj["_class"] not in [Camera, Thermostat]:
+        raise ValueError(f"{obj["_class"]} doesnt inherit from Connectable")
     obj["connected"] = False
 
 def is_connected(obj):
+    if obj["_class"] not in [Camera, Thermostat]:
+        raise ValueError(f"{obj["_class"]} doesnt inherit from Connectable")
     return obj["connected"]
 
 def describe_device(obj):
@@ -144,6 +150,7 @@ def get_power_consumption(obj):
         return obj["base_power"]* obj["resolution_factor"]
     return obj["base_power"]
 
+
 def set_target_temperature(obj, value):
     obj["target_temperature"] = value
 
@@ -151,82 +158,103 @@ def get_target_temperature(obj):
     if "target_temperature" in obj:
         return obj["target_temperature"]
 
-SmartHouseManagement = {
-    "_classname": "SmartHouseManagement"
-}
 
-def search_type(device_subclass):
-    if device_subclass not in globals():
-        raise NameError(f"{device_subclass} is not a class")
-    total_power_consumption = 0
-    for k,v in globals().items(): 
-        if isinstance(v, dict) and k[0].isupper() == False and "_class" in v:
-            if v["_class"].get("_classname") == device_subclass: #still need to add case if parents == device_type
-                total_power_consumption += get_power_consumption(v)
-                print(describe_device(v))
-            elif v.get("parent") != None: #readme: gets description and pwerconsumption not only for objects of that class but also objects of their children
-                for p in v["parent"]: #readme: this way if deeper inheritence were to be implemented no changes are needed
-                    if p["_classname"] == device_subclass:
-                        total_power_consumption += get_power_consumption(v)
-                        print(describe_device(v))
-                    break #else the description would be duplicate and the total powerconsumption too high
-    return f"The Total power consumption of all Devices of class {device_subclass} is {total_power_consumption}."
 
-def search_room(room):
-    total_power_consumption = 0
-    for k,v in globals().items(): 
-        if isinstance(v, dict) and k[0].isupper() == False and "location" in v:
-            if v["location"] == room: 
-                total_power_consumption += get_power_consumption(v)
-                print(describe_device(v))
-    return f"The Total power consumption of all Devices in the {room} is {total_power_consumption}."
+def smart_house_management_new():
+    return {}
 
 def calculate_total_power_consumption(search_type=None, search_room=None):
     if search_type != None and not isinstance(search_type, str):
         raise TypeError("The type of the device must be a string!")
-    if search_type not in globals():
-        raise ValueError(f"{search_type} is not a deivce.")
     if search_room != None and not isinstance(search_room, str):
         raise TypeError("The room must be a string!")
+    
     all_devices = []
     for k,v in globals().items():
-        if isinstance(v, dict) and not k[0].isupper() and not k.startswith("_"):
+        if isinstance(v, dict) and not k[0].isupper() and "_class" in v:
+            all_devices.append(v)
+
+    total_power_consumption = 0
+    for obj in all_devices:
+        if (obj["_class"]["_classname"] == search_type or search_type == None) and (obj["location"] == search_room or search_room == None):
+            total_power_consumption += get_power_consumption(obj)
+    return total_power_consumption
+
+def get_all_device_description(search_type = None, search_room = None):
+    descriptions = []
+    all_devices = []
+    for k,v in globals().items():
+        if isinstance(v, dict) and not k[0].isupper() and not k.startswith("_") and "_class" in v:
+            all_devices.append(v)
+    for obj in all_devices:
+        if (obj["_class"]["_classname"] == search_type or search_type == None) and (obj["location"] == search_room or search_room == None):
+            descriptions.append(describe_device(obj))
+    return "\n".join(descriptions)
+
+def get_all_connected_devices(ip=None):
+    all_devices = []
+    for k,v in globals().items():
+        if isinstance(v, dict) and not k[0].isupper() and "_class" in v:
             all_devices.append(v)
     total_power_consumption = 0
     for obj in all_devices:
-        if obj["_classname"] == search_type:
-            total_power_consumption += get_power_consumption(obj)
-        elif obj["location"] == search_room:
-            total_power_consumption += get_power_consumption(obj)
+        if obj["_class"]["_classname"] == "Camera" or obj["_class"]["_classname"] == "Thermostat":
+            if ip == None and is_connected(obj) == True and obj["status"] == "on": 
+                print(describe_device(obj))
+                total_power_consumption += get_power_consumption(obj)
+            else:
+                if obj["ip"] == ip and is_connected(obj) == True and obj["status"] == "on":
+                    print(describe_device(obj))
+                    total_power_consumption += get_power_consumption(obj)
     return total_power_consumption
+
+SmartHouseManagement = {
+    "_classname": "SmartHouseManagement",
+    "_new": smart_house_management_new,
+    "calculate_total_power_consumption": calculate_total_power_consumption,
+    "get_all_device_description": get_all_device_description,
+    "get_all_connected_devices": get_all_connected_devices,
+}
+
+
     
 #all call tests
 bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Kitchen", 1200, "on", 18, 24, "123231")
-living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
-kitchen_light = make(Light, "Stove LED", "Kitchen", 400, "on", 60)
+living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8, "123231")
+kitchen_light_1 = make(Light, "Stove LED", "Kitchen", 400, "on", 60)
 bedroom_light = make(Light, "Nightstandlamp", "Bedroom", 200, "on", 40)
+kitchen_light_2 = make(Light, "Sink Lamp", "Kitchen", 400, "on", 60)
 device_1 = make(Device, "Random Device","Bedroom", 20, "on")
 
-print(describe_device(bathroom_thermostat))
-print(describe_device(living_room_camera))
-print(describe_device(kitchen_light))
-print(describe_device(device_1))
+
+# connect("123231", bathroom_thermostat)
+# print(is_connected())
+# connect("123231", living_room_camera)
+# print(get_all_connected_devices("123231"))
+
+# print(calculate_total_power_consumption("Light", "Kitchen"))
+# get_all_device_description("Light", "Kitchen")
+
+# print(describe_device(bathroom_thermostat))
+# print(describe_device(living_room_camera))
+# print(describe_device(kitchen_light))
+# print(describe_device(device_1))
 
 
-toggle_status(kitchen_light)
-print(describe_device(kitchen_light))
+# toggle_status(kitchen_light)
+# print(describe_device(kitchen_light))
 
-connect(0, living_room_camera)
-print(describe_device(living_room_camera))
+# connect(0, living_room_camera)
+# print(describe_device(living_room_camera))
 
-print(get_power_consumption(kitchen_light))
-toggle_status(kitchen_light)
-print(get_power_consumption(kitchen_light))
-print(get_power_consumption(living_room_camera))
-print(get_power_consumption(bathroom_thermostat))
-print(get_power_consumption(device_1))
+# print(get_power_consumption(kitchen_light))
+# toggle_status(kitchen_light)
+# print(get_power_consumption(kitchen_light))
+# print(get_power_consumption(living_room_camera))
+# print(get_power_consumption(bathroom_thermostat))
+# print(get_power_consumption(device_1))
 
-set_target_temperature(bathroom_thermostat, 19)
-print(get_target_temperature(bathroom_thermostat))
-print(search_type("Device"))
-print(search_room("Kitchen"))
+# set_target_temperature(bathroom_thermostat, 19)
+# print(get_target_temperature(bathroom_thermostat))
+# #print(search_type("Device"))
+# #print(search_room("Kitchen"))
