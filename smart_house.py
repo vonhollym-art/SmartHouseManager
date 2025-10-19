@@ -150,6 +150,7 @@ def get_power_consumption(obj):
         return obj["base_power"]* obj["resolution_factor"]
     return obj["base_power"]
 
+
 def set_target_temperature(obj, value):
     obj["target_temperature"] = value
 
