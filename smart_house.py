@@ -91,7 +91,8 @@ Thermostat = {
 def toggle_status(device):
     if device["status"] == "on":
         device["status"] = "off"
-    device["status"] = "on"
+    else:
+        device["status"] = "on"
 
 def connect(ip, obj):
     obj["ip"] = ip
@@ -150,7 +151,9 @@ def get_target_temperature(obj):
     if "target_temperature" in obj:
         return obj["target_temperature"]
 
-SmartHouseManagement = {}
+SmartHouseManagement = {
+    "_classname": "SmartHouseManagement"
+}
 
 def search_type(device_subclass):
     if device_subclass not in globals():
@@ -178,6 +181,24 @@ def search_room(room):
                 print(describe_device(v))
     return f"The Total power consumption of all Devices in the {room} is {total_power_consumption}."
 
+def calculate_total_power_consumption(search_type=None, search_room=None):
+    if search_type != None and not isinstance(search_type, str):
+        raise TypeError("The type of the device must be a string!")
+    if search_type not in globals():
+        raise ValueError(f"{search_type} is not a deivce.")
+    if search_room != None and not isinstance(search_room, str):
+        raise TypeError("The room must be a string!")
+    all_devices = []
+    for k,v in globals().items():
+        if isinstance(v, dict) and not k[0].isupper() and not k.startswith("_"):
+            all_devices.append(v)
+    total_power_consumption = 0
+    for obj in all_devices:
+        if obj["_classname"] == search_type:
+            total_power_consumption += get_power_consumption(obj)
+        elif obj["location"] == search_room:
+            total_power_consumption += get_power_consumption(obj)
+    
 #all call tests
 bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Kitchen", 1200, "on", 18, 24, 123231)
 living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
