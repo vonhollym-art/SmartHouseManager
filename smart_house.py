@@ -39,7 +39,7 @@ def camera_new(name = "unnamed", location = "unknown", base_power = 0, status = 
         "connected": connected 
     }
 
-def make(cls, *args, **kwargs):
+def make(cls, *args, **kwargs): #might need recursion if deeper inheritance 
     obj = {k: v for k, v in cls.items() if not k.startswith("_")}
     for parent in cls["parent"]:
         obj.update({k: v for k, v in parent.items() if not k.startswith("_new") and k not in obj})
@@ -61,7 +61,7 @@ Device = {
 Connectable = {
     "_classname": "Connectable",
     "connected": False,
-    "ip":"0",
+    "ip": 0, #maybe make it NONE and then when a function takes the IP and raise Erro when called -> change too for _new function
     "parent": []
 }
 
@@ -91,8 +91,7 @@ Thermostat = {
 def toggle_status(device):
     if device["status"] == "on":
         device["status"] = "off"
-    else:
-        device["status"] = "on"
+    device["status"] = "on"
 
 def connect(ip, obj):
     obj["ip"] = ip
@@ -135,7 +134,7 @@ def describe_device(obj):
 
 def get_power_consumption(obj):
     if obj["status"] == "off":
-        return f"{obj['name']} is turned off, thus the power consumption cannot be calculated."
+        return 0 #f"{obj['name']} is turned off, thus the power consumption cannot be calculated."
     if "brightness" in obj:
         return round(obj["base_power"] * (obj["brightness"] / 100))
     elif "target_temperature" in obj:
