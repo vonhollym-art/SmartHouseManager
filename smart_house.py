@@ -1,4 +1,3 @@
-import pprint
 def device_new(name = "unnamed", location = "unknown", base_power = 0, status = "off"):
     return {
         "name": name,
@@ -157,9 +156,8 @@ def get_target_temperature(obj):
 
 
 def smart_house_management_new():
-    return {
-        "_classname": "SmartHouseManagement",
-    }
+    return {}
+
 def calculate_total_power_consumption(search_type=None, search_room=None):
     if search_type != None and not isinstance(search_type, str):
         raise TypeError("The type of the device must be a string!")
@@ -175,17 +173,18 @@ def calculate_total_power_consumption(search_type=None, search_room=None):
     for obj in all_devices:
         if (obj["_class"]["_classname"] == search_type or search_type == None) and (obj["location"] == search_room or search_room == None):
             total_power_consumption += get_power_consumption(obj)
-    return f"The Total power consumption of all {search_type} in the {search_room} is {total_power_consumption}."
+    return total_power_consumption
 
 def get_all_device_description(search_type = None, search_room = None):
+    descriptions = []
     all_devices = []
     for k,v in globals().items():
         if isinstance(v, dict) and not k[0].isupper() and not k.startswith("_") and "_class" in v:
             all_devices.append(v)
     for obj in all_devices:
         if (obj["_class"]["_classname"] == search_type or search_type == None) and (obj["location"] == search_room or search_room == None):
-            print(describe_device(obj))
-    return
+            descriptions.append(describe_device(obj))
+    return "\n".join(descriptions)
 
 def get_all_connected_devices(ip=None):
     all_devices = []
@@ -223,8 +222,8 @@ kitchen_light_2 = make(Light, "Sink Lamp", "Kitchen", 400, "on", 60)
 device_1 = make(Device, "Random Device","Bedroom", 20, "on")
 
 
-connect("123231", bathroom_thermostat)
-print(is_connected())
+# connect("123231", bathroom_thermostat)
+# print(is_connected())
 # connect("123231", living_room_camera)
 # print(get_all_connected_devices("123231"))
 
