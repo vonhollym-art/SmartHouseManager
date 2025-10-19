@@ -151,27 +151,6 @@ def set_target_temperature(obj, value):
 def get_target_temperature(obj):
     if "target_temperature" in obj:
         return obj["target_temperature"]
-    
-
-bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 18, 24, 123231)
-living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
-kitchen_light = make(Light, "Stove LED", "Kitchen", 400, "on", 60)
-bedroom_light = make(Light, "Nightstandlamp", "Bedroom", 200, "on", 40)
-"""print(describe_device(bathroom_thermostat))
-print(describe_device(living_room_camera))
-print(describe_device(kitchen_light))
-
-toggle_status(kitchen_light)
-print(describe_device(kitchen_light))
-
-print(get_power_consumption(kitchen_light))
-toggle_status(kitchen_light)
-print(get_power_consumption(kitchen_light))
-print(get_power_consumption(living_room_camera))
-print(get_power_consumption(bathroom_thermostat))
-
-set_target_temperature(bathroom_thermostat, 19)
-print(get_target_temperature(bathroom_thermostat))"""
 
 SmartHouseManagement = {}
 
@@ -180,10 +159,39 @@ def search_type(device_subclass):
         raise NameError(f"{device_subclass} is not a class")
     total_power_consumption = 0
     for k,v in globals().items(): 
-        if isinstance(v, dict) and k[0].isupper() == False and "_class" in v:
-            if v["_class"].get("_classname") == device_subclass: #still need to add case if parents == device_type
+        if isinstance(v, dict) and k[0].isupper() == False and "_classname" in v:
+            #pprint.pprint(k)
+            if v["_classname"] == device_subclass: #readme: get instead of v[] bc it automatically checks if key exists in dictionary 
+                #pprint.pprint(k)
                 total_power_consumption += get_power_consumption(v)
                 print(describe_device(v))
+            elif v.get("parent") != None: #readme: gets description and pwerconsumption not only for objects of that class but also objects of their children
+                for p in v["parent"]: #readme: this way if deeper inheritence were to be implemented no changes are needed
+                    if p["_classname"] == device_subclass:
+                        total_power_consumption += get_power_consumption(v)
+                        print(describe_device(v))
+                    break #else the description would be duplicate and the total powerconsumption too high
     return f"The Total power consumption of all Devices of class {device_subclass} is {total_power_consumption}."
 
+"""def search_type(device_subclass):
+    if device_subclass not in globals():
+        raise NameError(f"{device_subclass} is not a class")
+    total_power_consumption = 0
+    for k, v in globals().items(): 
+        if isinstance(v, dict) and v.get("_classname") == device_subclass and not k[0].isupper(): 
+            total_power_consumption += get_power_consumption(v)
+            print(describe_device(v))
+    return f"The total power consumption of all Devices of class {device_subclass} is {total_power_consumption}."
+"""
+def search_room(room):
+    total_power_consumption = 0
+    for k,v in globals().items(): 
+        if isinstance(v, dict) and k[0].isupper() == False and "location" in v:
+            if v["location"] == room: 
+                total_power_consumption += get_power_consumption(v)
+                print(describe_device(v))
+    return f"The Total power consumption of all Devices in the {room} is {total_power_consumption}."
+
 print(search_type("Light"))
+print(search_room("Kitchen"))
+#pprint.pprint(globals())
