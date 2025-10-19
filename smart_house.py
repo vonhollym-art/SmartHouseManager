@@ -1,62 +1,80 @@
 import pprint
 def device_new(name = "unnamed", location = "unknown", base_power = 0, status = "off"):
     return {
-        "name": name,
-        "location": location,
-        "base_power": base_power,
-        "status": status,
+        "name": name or "unnamed",
+        "location": location or "unknown",
+        "base_power": base_power or 0,
+        "status": status or "off",
     }
 
-def light_new(name = "unnamed", location = "unknown", base_power = 0, status = "off", brightness = 0):
+def light_new(*args, **kwargs):
+    name, location, base_power, status, brightness = (list(args) + [None]*5)[:5]
     return {
-        "name": name,
-        "location": location,
-        "base_power": base_power,
-        "status": status,
-        "brightness": brightness
+        "name": name or "unnamed",
+        "location": location or "unknown",
+        "base_power": base_power or 0,
+        "status": status or "off",
     }
 
-def thermostat_new(name = "unnamed", location = "unknown", base_power = 0, status = "off", target_temperature = 0, room_temperature = 0, ip = 0, connected = False): 
-    #assumption that connected is False by default
+def thermostat_new(*args, **kwargs):
+    name, location, base_power, status, target_temperature, room_temperature, ip, connected = (list(args) + [None]*8)[:8]
     return {
-        "name": name,
-        "location": location,
-        "base_power": base_power,
-        "status": status,
-        "target_temperature": target_temperature,
-        "room_temperature": room_temperature,
-        "ip": ip,
-        "connected": connected
+        "name": name or "unnamed",
+        "location": location or "unknown",
+        "base_power": base_power or 0,
+        "status": status or "off",
+        "target_temperature": target_temperature or 0,
+        "room_temperature": room_temperature or 0,
+        "ip": ip or 0,
+        "connected": connected or False
     }
 
-def camera_new(name = "unnamed", location = "unknown", base_power = 0, status = "off", resolution_factor = 0, ip = 0, connected = False):
+def camera_new(*args, **kwargs):
+    name, location, base_power, status, target_temperature, room_temperature, ip, connected = (list(args) + [None]*8)[:8]
     return {
-        "name": name,
-        "location": location,
-        "base_power": base_power,
-        "status": status,
-        "resolution_factor": resolution_factor,
-        "ip": ip,
-        "connected": connected 
+        "name": name or "unnamed",
+        "location": location or "unknown",
+        "base_power": base_power or 0,
+        "status": status or "off",
+        "resolution_factor": room_temperature or 0,
+        "ip": ip or 0,
+        "connected": connected or False
     }
+
+
+def merge_parents(cls):
+    obj = {}
+    for parent in cls.get("parent", []):
+        obj.update(merge_parents(parent))
+        for k, v in parent.items():
+            if not k.startswith("_") and k not in obj:
+                obj[k] = v
+    return obj
 
 def make(cls, *args, **kwargs):
     obj = {k: v for k, v in cls.items() if not k.startswith("_")}
-    for parent in cls["parent"]:
-        obj.update({k: v for k, v in parent.items() if not k.startswith("_new") and k not in obj})
     obj.update(cls["_new"](*args, **kwargs))
     obj["_class"] = cls
     return obj
 
+def call(obj,  method_name, *args):
+    method = find(obj["_class"], method_name)
+    return method(obj, *args)
+
+def find(cls, method_name):
+    if cls is None:
+        return NotImplemented
+    if method_name in cls:
+        return cls[method_name]
+    return find(cls["_parent"], method_name)
 
 Device = {
-    "name": "unnamed",
-    "location": "unknown",
+    "name": "name",
+    "location": "location",
     "base_power": 0.0,
     "status": "off",
     "_classname": "Device",
     "_new": device_new,
-    "parent": []
 }
 
 Connectable = {
@@ -92,8 +110,7 @@ Thermostat = {
 def toggle_status(device):
     if device["status"] == "on":
         device["status"] = "off"
-    else:
-        device["status"] = "on"
+    device["status"] = "on"
 
 def connect(ip, obj):
     obj["ip"] = ip
@@ -106,19 +123,28 @@ def is_connected(obj):
     return obj["connected"]
 
 def describe_device(obj):
-    name = obj["name"]
-    status = obj["status"]
-    location = obj["location"]
-    base_power = obj["base_power"]
+    name = obj.get("name", "unnamed")
+    status = obj.get("status", "unknown")
+    location = obj.get("location", "unknown")
+    base_power = obj.get("base_power", 0)
 
     if "brightness" in obj:
-        brightness = obj["brightness"]
+        brightness = obj.get("brightness", 0)
         return f'The device {name} is {status}, located at {location} and has a base power of {base_power} with brightness {brightness}%'
     elif "target_temperature" in obj:
-        target_temp = obj["target_temperature"]
-        room_temp = obj["room_temperature"]
-        ip = obj["ip"]
+        target_temp = obj.get("target_temperature", 0)
+        room_temp = obj.get("room_temperature", 0)
+        ip = obj.get("ip", "0")
         return f'The {name} is located in {location}, is currently {status}, set to {target_temp}°C in a {room_temp}°C room. Connected to server {ip}'
+    return f'The {name} is located in {location}, status {status}, base power {base_power}'
+
+def get_power_consumption(obj):
+    if "brightness" in obj:
+        return round(obj["base_power"] * (obj["brightness"] / 100))
+    elif "target_temperature" in obj:
+        return obj["base_power"]*abs(obj["target_temperature"]-obj["room_temperature"])
+    elif "resolution_factor" in obj:
+        return obj["base_power"]* obj["resolution_factor"]
     elif "resolution_factor" in obj:
         if obj["resolution_factor"] < 5:
             resolution_level = "low"
@@ -132,17 +158,6 @@ def describe_device(obj):
         else:
             connected_status = "disconnected"
         return f'The {obj["name"]} is located in the {obj["location"]}, is currently {obj["status"]}, and is a {resolution_level} resolution sensor. It is currently {connected_status}.'
-    return f'The {name} is located in {location}, status {status}, base power {base_power}'
-
-def get_power_consumption(obj):
-    if obj["status"] == "off":
-        return f"{obj['name']} is turned off, thus the power consumption cannot be calculated."
-    if "brightness" in obj:
-        return round(obj["base_power"] * (obj["brightness"] / 100))
-    elif "target_temperature" in obj:
-        return obj["base_power"]*abs(obj["target_temperature"]-obj["room_temperature"])
-    elif "resolution_factor" in obj:
-        return obj["base_power"]* obj["resolution_factor"]
     return obj["base_power"]
 
 def set_target_temperature(obj, value):
