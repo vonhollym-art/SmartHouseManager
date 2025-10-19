@@ -7,19 +7,26 @@ test_var2 = "peter"
 
 def setUp():
     ctx = {}
-    ctx["light"] = m.make(m.Light, "Ceiling Light", "Kitchen", 100, "on", 75)
-    ctx["thermostat"] = m.make(m.Thermostat, "Bathroom Thermostat", "Bathroom", 1200, "on", 24, 20, "10.0.0.5", True)
+    ctx["light"] = m.make(m.Light, "Ceiling Light", "Kitchen", 100, "on", 1)
+    ctx["light2"] = m.make(m.Light, "Standing Pixar Lamp", "Kitchen", 100, "on", 1)
+    ctx["thermostat"] = m.make(m.Thermostat, "Bathroom Thermostat", "Bathroom", 1200, "on", 24, 20, "10.0.0.5", False)
+    ctx["thermostat2"] = m.make(m.Thermostat, "Kitchen Thermostat", "Kitchen", 1200, "on", 24, 20, "10.0.0.5", False)
     ctx["camera"] = m.make(m.Camera, "RGB Cam", "Living Room", 500, "on", 8, "10.0.0.8", True)
     # register so search_type/search_room can find them
     m.light = ctx["light"]
     m.thermostat = ctx["thermostat"]
+    m.thermostat2 = ctx["thermostat2"]
     m.camera = ctx["camera"]
+    m.light2 = ctx["light2"]
     return ctx
 
 def tearDown(ctx):
     ctx["light"].clear()
     ctx["thermostat"].clear()
+    ctx["light2"].clear()
+    ctx["thermostat2"].clear()
     ctx["camera"].clear()
+
     m.light = {}
     m.thermostat = {}
     m.camera = {}
@@ -57,7 +64,43 @@ def test_light_base_power(ctx):
 
 def test_light_brightness(ctx):
     dev = ctx["light"]
-    assert dev["brightness"] == 75
+    assert dev["brightness"] == 1
+
+def test_light_classname(ctx):
+    dev = ctx["light"]
+    assert dev["_class"]["_classname"] == "Light"
+
+def test_light_get_power_consumption(ctx):
+    dev = ctx["light"]
+    assert m.get_power_consumption(dev) == 1
+
+def test_light_connect_raises(ctx):
+    dev = ctx["light"]
+    try:
+        m.connect("10.0.0.5", dev)
+    except ValueError:
+        pass
+    else:
+        assert False
+
+def test_light_disconnected(ctx):
+    dev = ctx["light"]
+    try:
+        m.disconnect(dev)
+    except ValueError:
+        pass
+    else:
+        assert False
+
+def test_light_isconnected(ctx):
+    dev = ctx["light"]
+    try:
+        m.is_connected(dev)
+    except KeyError:
+        pass
+    else:
+        assert False
+
 
 
 # --- thermostat ---
@@ -72,11 +115,9 @@ def test_thermostat_toggle_status(ctx):
     m.toggle_status(dev)
     assert dev["status"] == "on"
 
-
 def test_thermostat_name(ctx):
     dev = ctx["thermostat"]
     assert dev["name"] == "Bathroom Thermostat"
-    
 
 def test_thermostat_location(ctx):
     dev = ctx["thermostat"]
@@ -99,13 +140,49 @@ def test_thermostat_room_temperature(ctx):
     dev = ctx["thermostat"]
     assert dev["room_temperature"] == 20
 
-def test_thermostat_ip(ctx):
-    dev = ctx["thermostat"]
+def test_thermostat_2_ip(ctx):
+    dev = ctx["thermostat2"]
     assert dev["ip"] == "10.0.0.5"
 
 def test_thermostat_ip(ctx):
     dev = ctx["thermostat"]
-    assert dev["connected"]
+    assert dev["ip"] == "10.0.0.5"
+
+def test_thermostat_classname(ctx):
+    dev = ctx["thermostat"]
+    assert dev["_class"]["_classname"] == "Thermostat"
+
+def test_thermostat_get_power_consumption(ctx):
+    dev = ctx["thermostat"]
+    assert m.get_power_consumption(dev) == 4800
+
+def test_thermostat_set_target_temperature(ctx):
+    dev = ctx["thermostat"]
+    m.set_target_temperature(dev, 100)
+    assert dev["target_temperature"] == 100
+
+def test_thermostat_get_target_temperature(ctx):
+    dev = ctx["thermostat"]
+    assert m.get_target_temperature(dev) == 24
+    m.set_target_temperature(dev, 100)
+    assert m.get_target_temperature(dev) == 100
+
+def test_thermostat_connect(ctx):
+    dev = ctx["thermostat"]
+    m.connect("10.0.0.5", dev)
+    assert dev["ip"] == "10.0.0.5"
+    assert dev["connected"] == True
+
+def test_thermostat_disconnect(ctx):
+    dev = ctx["thermostat"]
+    m.disconnect(dev)
+    assert dev["connected"] == False
+
+def test_thermostat_isconnected(ctx):
+    dev = ctx["thermostat"]
+    m.connect("10.0.0.5", dev)
+    assert m.is_connected(dev) 
+
 
 # --- camera ---
 def test_camera_toggle_status(ctx):
@@ -142,8 +219,28 @@ def test_camera_resolution_factor(ctx):
     dev = ctx["camera"]
     assert dev["resolution_factor"] == 8
 
+def test_camera_classname(ctx):
+    dev = ctx["camera"]
+    assert dev["_class"]["_classname"] == "Camera"
 
+def test_camera_get_power_consumption(ctx):
+    dev = ctx["camera"]
+    assert m.get_power_consumption(dev) == 4000
 
+def test_camera_connect(ctx):
+    dev = ctx["camera"]
+    m.connect("10.0.0.5", dev)
+    assert dev["ip"] == "10.0.0.5"
+    assert dev["connected"]
+
+def test_camera_disconnect(ctx):
+    dev = ctx["camera"]
+    m.disconnect(dev)
+    assert dev["connected"] == False
+
+def test_camera_isconnected(ctx):
+    dev = ctx["camera"]
+    assert m.is_connected(dev) 
 
 
 def test_connected(ctx):
@@ -159,10 +256,33 @@ def test_get_power_consumption(ctx):
     assert m.get_power_consumption(light) == expected
 
 def test_get_target_temperature(ctx):
-    th = ctx["thermostat"]
-    m.set_target_temperature(th, 19)
-    assert m.get_target_temperature(th) == 19
+    dev = ctx["thermostat"]
+    m.set_target_temperature(dev, 19)
+    assert m.get_target_temperature(dev) == 19
 
+def test_total_power_consumption():
+    assert m.calculate_total_power_consumption("Light", "Kitchen") == 2
+
+def test_get_all_device_description(ctx):
+    dev1_desc = m.describe_device(ctx["light"])
+    dev2_desc = m.describe_device(ctx["light2"])
+
+    got = m.get_all_device_description("Light", "Kitchen").split("\n")
+
+    assert dev1_desc in got
+    assert dev2_desc in got
+
+def test_get_all_connected_devices(ctx):
+    dev = ctx["thermostat"]
+    dev2 = ctx["thermostat2"]
+
+    assert m.get_all_connected_devices("10.0.0.5") == 0
+    m.connect("10.0.0.5", dev)
+    m.connect("10.0.0.5", dev2)
+    assert m.get_all_connected_devices("10.0.0.5") > 0
+    
+
+# --- run_tests ---
 
 def run_tests(verbose=False, select=None):
     results = {"pass": 0, "fail": 0, "error": 0}
