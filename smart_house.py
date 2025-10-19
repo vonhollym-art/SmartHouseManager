@@ -1,5 +1,5 @@
-def device_new(*args, **kwargs):
-    name, location, base_power, status, brightness = (list(args) + [None]*5)[:5]
+import pprint
+def device_new(name = "unnamed", location = "unknown", base_power = 0, status = "off"):
     return {
         "name": name or "unnamed",
         "location": location or "unknown",
@@ -72,31 +72,37 @@ Device = {
     "name": "name",
     "location": "location",
     "base_power": 0.0,
-    "status": "on",
+    "status": "off",
+    "_classname": "Device",
     "_new": device_new,
 }
 
 Connectable = {
-    "connected":False,
-    "ip":"0"
+    "_classname": "Connectable",
+    "connected": False,
+    "ip":"0",
+    "parent": []
 }
 
 Camera = {
     "parent": [Device, Connectable],
-    "resolution_factor": "resolution_factor",
-    "_new": camera_new
+    "resolution_factor": 0,
+    "_classname": "Camera",
+    "_new": camera_new,
 }
 
 Light = {
-    "parent":["Device"],
-    "brightness":0,
+    "parent":[Device],
+    "brightness": 0,
+    "_classname": "Light",
     "_new": light_new,
 }
 
 Thermostat = {
-    "parent":["Device","Connectable"],
-    "target_temperature":0,
-    "room_temperature":0,
+    "parent":[Device,  Connectable],
+    "target_temperature": 0,
+    "room_temperature": 0,
+    "_classname": "Thermostat",
     "_new": thermostat_new,
 }
 
@@ -161,13 +167,46 @@ def get_target_temperature(obj):
     if "target_temperature" in obj:
         return obj["target_temperature"]
 
+SmartHouseManagement = {}
 
+def search_type(device_subclass):
+    if device_subclass not in globals():
+        raise NameError(f"{device_subclass} is not a class")
+    total_power_consumption = 0
+    for k,v in globals().items(): 
+        if isinstance(v, dict) and k[0].isupper() == False and "_classname" in v:
+            #pprint.pprint(k)
+            if v["_classname"] == device_subclass: #readme: get instead of v[] bc it automatically checks if key exists in dictionary 
+                #pprint.pprint(k)
+                total_power_consumption += get_power_consumption(v)
+                print(describe_device(v))
+            elif v.get("parent") != None: #readme: gets description and pwerconsumption not only for objects of that class but also objects of their children
+                for p in v["parent"]: #readme: this way if deeper inheritence were to be implemented no changes are needed
+                    if p["_classname"] == device_subclass:
+                        total_power_consumption += get_power_consumption(v)
+                        print(describe_device(v))
+                    break #else the description would be duplicate and the total powerconsumption too high
+    return f"The Total power consumption of all Devices of class {device_subclass} is {total_power_consumption}."
 
+"""def search_type(device_subclass):
+    if device_subclass not in globals():
+        raise NameError(f"{device_subclass} is not a class")
+    total_power_consumption = 0
+    for k, v in globals().items(): 
+        if isinstance(v, dict) and v.get("_classname") == device_subclass and not k[0].isupper(): 
+            total_power_consumption += get_power_consumption(v)
+            print(describe_device(v))
+    return f"The total power consumption of all Devices of class {device_subclass} is {total_power_consumption}."
+"""
+def search_room(room):
+    total_power_consumption = 0
+    for k,v in globals().items(): 
+        if isinstance(v, dict) and k[0].isupper() == False and "location" in v:
+            if v["location"] == room: 
+                total_power_consumption += get_power_consumption(v)
+                print(describe_device(v))
+    return f"The Total power consumption of all Devices in the {room} is {total_power_consumption}."
 
-bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 18, 24, 123231)
-
-print(describe_device(bathroom_thermostat))
-
-living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
-
-print(describe_device(living_room_camera))
+print(search_type("Light"))
+print(search_room("Kitchen"))
+#pprint.pprint(globals())
