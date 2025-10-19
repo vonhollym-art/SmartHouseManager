@@ -12,7 +12,7 @@ def setUp():
     ctx["thermostat"] = m.make(m.Thermostat, "Bathroom Thermostat", "Bathroom", 1200, "on", 24, 20, "10.0.0.5", False)
     ctx["thermostat2"] = m.make(m.Thermostat, "Kitchen Thermostat", "Kitchen", 1200, "on", 24, 20, "10.0.0.5", False)
     ctx["camera"] = m.make(m.Camera, "RGB Cam", "Living Room", 500, "on", 8, "10.0.0.8", True)
-    # register so search_type/search_room can find them
+
     m.light = ctx["light"]
     m.thermostat = ctx["thermostat"]
     m.thermostat2 = ctx["thermostat2"]
@@ -280,7 +280,11 @@ def test_get_all_connected_devices(ctx):
     m.connect("10.0.0.5", dev)
     m.connect("10.0.0.5", dev2)
     assert m.get_all_connected_devices("10.0.0.5") > 0
-    
+
+def test_smart_house_classname(ctx):
+    pass
+
+
 
 # --- run_tests ---
 
