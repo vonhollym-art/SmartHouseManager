@@ -101,9 +101,13 @@ def connect(ip, obj):
     obj["connected"] = True
 
 def disconnect(obj):
+    if obj["_class"] not in [Camera, Thermostat]:
+        raise ValueError(f"{obj["_class"]} doesnt inherit from Connectable")
     obj["connected"] = False
 
 def is_connected(obj):
+    if obj["_class"] not in [Camera, Thermostat]:
+        raise ValueError(f"{obj["_class"]} doesnt inherit from Connectable")
     return obj["connected"]
 
 def describe_device(obj):
