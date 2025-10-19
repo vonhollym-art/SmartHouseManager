@@ -171,5 +171,3 @@ print(describe_device(bathroom_thermostat))
 living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
 
 print(describe_device(living_room_camera))
-
-# test
