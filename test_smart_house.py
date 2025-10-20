@@ -21,14 +21,12 @@ def setUp():
     return ctx
 
 def tearDown(ctx):
-    ctx["light"].clear()
-    ctx["thermostat"].clear()
-    ctx["light2"].clear()
-    ctx["thermostat2"].clear()
-    ctx["camera"].clear()
-
+    for k in ("light", "light2", "thermostat", "thermostat2", "camera"):
+        ctx[k].clear()
     m.light = {}
+    m.light2 = {}
     m.thermostat = {}
+    m.thermostat2 = {}
     m.camera = {}
 
 # --- light ---
@@ -281,8 +279,16 @@ def test_get_all_connected_devices(ctx):
     m.connect("10.0.0.5", dev2)
     assert m.get_all_connected_devices("10.0.0.5") > 0
 
-def test_smart_house_classname(ctx):
-    pass
+def test_smart_home_management_creation():
+    obj = m.smart_house_management_new("Kitchen", "Light")
+    assert obj["search_room"] == "Kitchen"
+    assert obj["search_type"] == "Light"
+    assert obj["_class"]["_classname"] == "SmartHouseManagement"
+
+def test_smart_home_management_defaults():
+    obj = m.smart_house_management_new()
+    assert obj["search_room"] is None
+    assert obj["search_type"] is None
 
 
 

@@ -39,10 +39,10 @@ def camera_new(name = "unnamed", location = "unknown", base_power = 0, status = 
         "connected": connected 
     }
 
-def make(cls, *args, **kwargs): #might need recursion if deeper inheritance 
+def make(cls, *args, **kwargs):
     obj = {k: v for k, v in cls.items() if not k.startswith("_")}
-    for parent in cls["parent"]:
-        obj.update({k: v for k, v in parent.items() if not k.startswith("_new") and k not in obj})
+    for parent in cls.get("parent", []):
+        obj.update({k: v for k, v in parent.items() if not k.startswith("_") and k not in obj})
     obj.update(cls["_new"](*args, **kwargs))
     obj["_class"] = cls
     return obj
@@ -96,18 +96,17 @@ def toggle_status(device):
 
 def connect(ip, obj):
     if obj["_class"] not in [Camera, Thermostat]:
-        raise ValueError(f"{obj["_class"]} is not connectable")
+        raise ValueError(f"{obj['_class']} is not connectable")
     obj["ip"] = ip
     obj["connected"] = True
 
 def disconnect(obj):
     if obj["_class"] not in [Camera, Thermostat]:
-        raise ValueError(f"{obj["_class"]} doesnt inherit from Connectable")
+        raise ValueError(f"{obj['_class']} is not connectable")
+    obj["ip"] = ""
     obj["connected"] = False
 
 def is_connected(obj):
-    if obj["_class"] not in [Camera, Thermostat]:
-        raise ValueError(f"{obj["_class"]} doesnt inherit from Connectable")
     return obj["connected"]
 
 def describe_device(obj):
@@ -150,7 +149,6 @@ def get_power_consumption(obj):
         return obj["base_power"]* obj["resolution_factor"]
     return obj["base_power"]
 
-
 def set_target_temperature(obj, value):
     obj["target_temperature"] = value
 
@@ -159,9 +157,18 @@ def get_target_temperature(obj):
         return obj["target_temperature"]
 
 
-
-def smart_house_management_new():
-    return {}
+def smart_house_management_new(search_room = None, search_type = None):
+    if search_room:
+        if not isinstance(search_room, str):
+            raise TypeError
+    if search_type:
+        if not isinstance(search_type, str):
+            raise TypeError
+    return {
+        "search_room": search_room,
+        "search_type": search_type,
+        "_class": SmartHouseManagement
+    }
 
 def calculate_total_power_consumption(search_type=None, search_room=None):
     if search_type != None and not isinstance(search_type, str):
@@ -219,18 +226,18 @@ SmartHouseManagement = {
 
     
 #all call tests
-bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Kitchen", 1200, "on", 18, 24, "123231")
-living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8, "123231")
-kitchen_light_1 = make(Light, "Stove LED", "Kitchen", 400, "on", 60)
-bedroom_light = make(Light, "Nightstandlamp", "Bedroom", 200, "on", 40)
-kitchen_light_2 = make(Light, "Sink Lamp", "Kitchen", 400, "on", 60)
-device_1 = make(Device, "Random Device","Bedroom", 20, "on")
+# bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Kitchen", 1200, "on", 18, 24, "1.1")
+# living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8, "1.1")
+# kitchen_light = make(Light, "Stove LED", "Kitchen", 400, "on", 60)
+# bedroom_light = make(Light, "Nightstandlamp", "Bedroom", 200, "on", 40)
+# kitchen_light_2 = make(Light, "Sink Lamp", "Kitchen", 400, "on", 60)
+# device_1 = make(Device, "Random Device","Bedroom", 20, "on")
 
 
-# connect("123231", bathroom_thermostat)
-# print(is_connected())
-# connect("123231", living_room_camera)
-# print(get_all_connected_devices("123231"))
+# connect("1.1", bathroom_thermostat)
+# print(is_connected(bathroom_thermostat))
+# connect("1.1", living_room_camera)
+# print(get_all_connected_devices("1.1"))
 
 # print(calculate_total_power_consumption("Light", "Kitchen"))
 # get_all_device_description("Light", "Kitchen")
@@ -258,3 +265,6 @@ device_1 = make(Device, "Random Device","Bedroom", 20, "on")
 # print(get_target_temperature(bathroom_thermostat))
 # #print(search_type("Device"))
 # #print(search_room("Kitchen"))
+
+# print(describe_device(kitchen_light))
+# print(get_all_device_description("Light", "Kitchen"))
