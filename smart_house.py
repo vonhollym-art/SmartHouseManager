@@ -16,7 +16,6 @@ def light_new(name = "unnamed", location = "unknown", base_power = 0, status = "
     }
 
 def thermostat_new(name = "unnamed", location = "unknown", base_power = 0, status = "off", target_temperature = 0, room_temperature = 0, ip = None, connected = False): 
-    #assumption that connected is False by default
     return {
         "name": name,
         "location": location,
@@ -225,13 +224,13 @@ SmartHouseManagement = {
 
 
     
-#all call tests
-# bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Kitchen", 1200, "on", 18, 24, "1.1")
-# living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8, "1.1")
-# kitchen_light = make(Light, "Stove LED", "Kitchen", 400, "on", 60)
-# bedroom_light = make(Light, "Nightstandlamp", "Bedroom", 200, "on", 40)
-# kitchen_light_2 = make(Light, "Sink Lamp", "Kitchen", 400, "on", 60)
-# device_1 = make(Device, "Random Device","Bedroom", 20, "on")
+# all call tests
+bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Kitchen", 1200, "on", 18, 24, "1.1")
+living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8, "1.1")
+kitchen_light = make(Light, "Stove LED", "Kitchen", 400, "on", 60)
+bedroom_light = make(Light, "Nightstandlamp", "Bedroom", 200, "on", 40)
+kitchen_light_2 = make(Light, "Sink Lamp", "Kitchen", 400, "on", 60)
+device_1 = make(Device, "Random Device","Bedroom", 20, "on")
 
 
 # connect("1.1", bathroom_thermostat)
@@ -263,8 +262,6 @@ SmartHouseManagement = {
 
 # set_target_temperature(bathroom_thermostat, 19)
 # print(get_target_temperature(bathroom_thermostat))
-# #print(search_type("Device"))
-# #print(search_room("Kitchen"))
 
 # print(describe_device(kitchen_light))
 # print(get_all_device_description("Light", "Kitchen"))
