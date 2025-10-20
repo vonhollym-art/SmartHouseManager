@@ -31,6 +31,46 @@ The if statement in the second for loop goes through all possible combinations o
 Meanwhile, the connected devices function has an extra if and else statement to differenciate if an ip adress was passed or not. These two statements can be merged into one by putting instead og ip == None, (ip == None or obj["ip"] == ip). However we chose not to do that to guard some readability. 
 ## Testing the Smart House
 
+### Custom Testing Framework
+The project includes a fully custom testing framework implemented in **`test_smart_house.py`**.  
+It does **not** use `pytest`, `unittest`, or any external testing libraries — all logic is self-contained and runs with plain Python 3.
+
+### Structure
+Each test function follows the pattern:
+```python
+def test_example(ctx):
+    dev = ctx["light"]
+    m.toggle_status(dev)
+    assert dev["status"] == "off"
+```
+Every test that starts with test_ is automatically discovered by run_tests().
+
+Test Runner Features
+- Automatic test discovery — finds all test_* functions dynamically.
+- Setup and teardown — setUp() creates a fresh context (ctx) containing new devices before each test; tearDown() clears them afterwards to avoid cross-contamination.
+- Timing measurement — each test’s runtime is displayed in seconds.
+- Pass / Fail / Error tracking — results are counted and printed at the end.
+- Command-line options:
+- --verbose lists non-callable variables starting with test_.
+- --select <pattern> runs only tests whose names contain the pattern.
+
+```bash
+python test_smart_house.py --verbose
+python test_smart_house.py --select light
+```
+
+The suite covers:
+- All device types (Light, Camera, Thermostat)
+- Connection functions (connect, disconnect, is_connected)
+- Status toggle and power consumption calculation
+- SmartHouseManagement functions (total power, descriptions, connected devices)
+- Error handling for invalid connections (e.g., Light cannot connect)
+
+Each test runs independently with freshly initialized objects, ensuring deterministic results.
+
+
+
+
 # Requirements/Recommendations
 To run and edit this code python must be installed on your computer. This can be done on this website https://www.python.org/downloads/
 We also recommend you to use VSStudioCode on https://www.python.org/downloads/ since it personally facilitates our coding experience although you can easily work wothout it. 
@@ -40,4 +80,4 @@ While the internet offers a lot of great chatrooms a support you are always welc
 ## Authors and acknowledgment
 The idea and detailed structure is owed to  Prof. Dr. Alberto Bacchelli and Fotios Alexandridis. Alot of insperation and knowledge behind it originates from Software Design by Example by Greg Wilson (https://third-bit.com/sdxpy/).
 
-This code is brought to you by Manuel Baur, Moritzu ADDYOURLASTNAME and Martha von Holly. 
+This code is brought to you by Manuel Baur, Moritz Davinghausen and Martha von Holly. 
