@@ -225,7 +225,7 @@ SmartHouseManagement = {
 
 
     
-#all call tests
+# all call tests
 # bathroom_thermostat = make(Thermostat, "Towel Thermostat", "Kitchen", 1200, "on", 18, 24, "1.1")
 # living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8, "1.1")
 # kitchen_light = make(Light, "Stove LED", "Kitchen", 400, "on", 60)
@@ -263,8 +263,8 @@ SmartHouseManagement = {
 
 # set_target_temperature(bathroom_thermostat, 19)
 # print(get_target_temperature(bathroom_thermostat))
-# #print(search_type("Device"))
-# #print(search_room("Kitchen"))
+# print(search_type("Device"))
+# print(search_room("Kitchen"))
 
 # print(describe_device(kitchen_light))
 # print(get_all_device_description("Light", "Kitchen"))
